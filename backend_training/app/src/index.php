@@ -102,3 +102,31 @@ function handleGetTodos(PDO $pdo): void
     }
     exit;
 }
+
+/**
+ * `/todos/{id}` エンドポイントを処理します。
+ *
+ * @param PDO $pdo データベース接続のためのPDOインスタンス
+ * @param int $id TodoのID
+ * @return void
+ */
+function handleGetTodoById(PDO $pdo, $id): void
+{
+    try {
+        $stmt = $pdo->prepare("SELECT todos.id, todos.title, statuses.name FROM todos JOIN statuses ON todos.status_id = statuses.id WHERE todos.id = :id");
+        $stmt->execute([':id' => $id]);
+        $todo = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($todo) {
+            http_response_code(200);
+            echo json_encode($todo);
+        } else {
+            http_response_code(404);
+            echo json_encode(['error' => 'Todoが見つかりません']);
+        }
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['error' => $e->getMessage()]);
+    }
+    exit;
+}
