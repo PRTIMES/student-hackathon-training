@@ -17,16 +17,16 @@ $routes = [
     'GET' => [
         '#^/todos$#' => 'handleGetTodos',  // Match only `/todos` with no query params or other path
         '#^/health$#' => 'handleHealthCheck',
-        // TODO: 他のエンドポイントを追加
+        '#^/todos/(\d+)$#' => 'handleGetTodoById',
     ],
     'POST' => [
-        // TODO: 他のエンドポイントを追加
+        '#^/todos$#' => 'handleCreateTodo',
     ],
     'PUT' => [
-        // TODO: 他のエンドポイントを追加
+        '#^/todos$#' => 'handleUpdateTodo',
     ],
     'DELETE' => [
-        // TODO: 他のエンドポイントを追加
+        '#^/todos$#' => 'handleDeleteTodo',
     ]
 ];
 
