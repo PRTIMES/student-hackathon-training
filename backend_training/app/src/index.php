@@ -130,3 +130,26 @@ function handleGetTodoById(PDO $pdo, $id): void
     }
     exit;
 }
+
+function handleCreateTodo(PDO $pdo): void
+{
+    try {
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (!isset($input['title'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'titleは必須です']);
+            exit;
+        }
+
+        $stmt = $pdo->prepare("INSERT INTO todos (title, status_id) VALUES (:title, 1) RETURNING id, title, status_id");
+        $stmt->execute([':title' => $input['title']]);
+        $todo = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        http_response_code(201);
+        echo json_encode($todo);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['error' => $e->getMessage()]);
+    }
+    exit;
+}
