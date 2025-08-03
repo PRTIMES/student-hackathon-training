@@ -38,7 +38,7 @@ services:
     image: nginx:latest
     container_name: 2025winter-web
     ports:
-      - "80:80" # リバースプロキシをポート80で公開します。
+      - "8080:80" # リバースプロキシをポート80で公開します。
     volumes:
       - ./app/src:/var/www/html
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf # Nginxの設定ファイルをマウントします。

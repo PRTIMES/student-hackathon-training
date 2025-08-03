@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BASE_URL="http://localhost/todos"
+BASE_URL="http://localhost:8080/todos"
 
 # Function to check if the response is valid JSON
 is_json() {
