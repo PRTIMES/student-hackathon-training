@@ -26,7 +26,7 @@ $routes = [
         '#^/todos$#' => 'handleUpdateTodo',
     ],
     'DELETE' => [
-        '#^/todos$#' => 'handleDeleteTodo',
+        '#^/todos/(\d+)$#' => 'handleDeleteTodo',
     ]
 ];
 
@@ -39,10 +39,6 @@ if (isset($routes[$method])) {
         }
     }
 }
-
-http_response_code(404);
-echo json_encode(['error' => 'Not Found']);
-exit;
 
 /**
  * `/health` エンドポイントを処理します。
@@ -160,4 +156,33 @@ function handleCreateTodo(PDO $pdo): void
         echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
     }
     exit;
+}
+
+function handleDeleteTodo(PDO $pdo,  $id): void
+{
+    try {
+        // 削除対象を取得
+        $stmt = $pdo->prepare("SELECT id, title, status_id FROM todos WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        $todo = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$todo) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Todoが見つかりません']);
+            return;
+        }
+
+        // 削除実行
+        $stmt = $pdo->prepare("DELETE FROM todos WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+
+        http_response_code(200);
+        echo json_encode([
+            'status' => 'ok',
+            'data' => $todo
+        ]);
+    } catch (Exception $e) {
+        http_response_code(500);
+        echo json_encode(['error' => $e->getMessage()]);
+    }
 }
