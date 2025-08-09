@@ -119,7 +119,7 @@ function handleGetTodoById(PDO $pdo, $id): void
 
         if ($todo) {
             http_response_code(200);
-            echo json_encode($todo);
+            echo json_encode(['status' => 'ok', 'data' => $todo]);
         } else {
             http_response_code(404);
             echo json_encode(['error' => 'Todoが見つかりません']);
@@ -137,19 +137,27 @@ function handleCreateTodo(PDO $pdo): void
         $input = json_decode(file_get_contents('php://input'), true);
         if (!isset($input['title'])) {
             http_response_code(400);
-            echo json_encode(['error' => 'titleは必須です']);
+            echo json_encode(['status' => 'error', 'message' => 'titleは必須です']);
             exit;
         }
 
-        $stmt = $pdo->prepare("INSERT INTO todos (title, status_id) VALUES (:title, 1) RETURNING id, title, status_id");
+        $stmt = $pdo->prepare("INSERT INTO todos (title, status_id) VALUES (:title, 1)");
         $stmt->execute([':title' => $input['title']]);
-        $todo = $stmt->fetch(PDO::FETCH_ASSOC);
+        $newId = $pdo->lastInsertId();
 
+        // 統一したレスポンス構造
         http_response_code(201);
-        echo json_encode($todo);
+        echo json_encode([
+            'status' => 'ok',
+            'data' => [
+                'id' => $newId,
+                'title' => $input['title'],
+                'status_id' => 1,
+            ],
+        ]);
     } catch (Exception $e) {
         http_response_code(500);
-        echo json_encode(['error' => $e->getMessage()]);
+        echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
     }
     exit;
 }
