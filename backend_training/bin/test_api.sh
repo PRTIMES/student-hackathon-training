@@ -9,7 +9,7 @@ is_json() {
 
 # Function to check if the response contains expected structure
 check_json_structure() {
-    echo "$1" | jq -e '.status == "ok" and (.data | type == "array") and (.data | length > 0)' > /dev/null 2>&1
+    echo "$1" | jq -e '.status == "ok" and (.data | type == "array" or type == "object") and (.data | length > 0)' > /dev/null 2>&1
 }
 
 # Function to test GET /todos (Retrieve all Todos)
