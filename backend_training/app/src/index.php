@@ -158,7 +158,7 @@ function handleCreateTodo(PDO $pdo): void
     exit;
 }
 
-function handleDeleteTodo(PDO $pdo,  $id): void
+function handleDeleteTodo(PDO $pdo, int $id): void
 {
     try {
         // 削除対象を取得
@@ -169,7 +169,7 @@ function handleDeleteTodo(PDO $pdo,  $id): void
         if (!$todo) {
             http_response_code(404);
             echo json_encode(['error' => 'Todoが見つかりません']);
-            return;
+            exit;
         }
 
         // 削除実行
@@ -181,8 +181,10 @@ function handleDeleteTodo(PDO $pdo,  $id): void
             'status' => 'ok',
             'data' => $todo
         ]);
+        exit; 
     } catch (Exception $e) {
         http_response_code(500);
         echo json_encode(['error' => $e->getMessage()]);
+        exit;
     }
 }
