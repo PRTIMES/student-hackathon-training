@@ -188,3 +188,43 @@ function handleDeleteTodo(PDO $pdo, int $id): void
         exit;
     }
 }
+
+function handleUpdateTodo(PDO $pdo): void
+{
+    // クエリパラメータのidを取得
+    parse_str($_SERVER['QUERY_STRING'], $query);
+    if (!isset($query['id'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'id is required']);
+        exit;
+    }
+    $id = (int)$query['id'];
+    $input = json_decode(file_get_contents('php://input'), true);
+
+    // 更新処理例（titleやstatusがあれば更新）
+    $fields = [];
+    $params = [':id' => $id];
+    if (isset($input['title'])) {
+        $fields[] = 'title = :title';
+        $params[':title'] = $input['title'];
+    }
+    if (isset($input['status'])) {
+        // ステータス名からidを取得する処理が必要
+        // とりあえずstatus_id=2としとく
+        $fields[] = 'status_id = 2';
+    }
+
+    if (count($fields) === 0) {
+        http_response_code(400);
+        echo json_encode(['error' => 'No fields to update']);
+        exit;
+    }
+
+    $sql = "UPDATE todos SET " . implode(',', $fields) . " WHERE id = :id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    // 更新後のTodoを返す簡易版
+    echo json_encode(['status' => 'ok', 'data' => ['id' => $id]]);
+    exit;
+}
