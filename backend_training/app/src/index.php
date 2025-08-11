@@ -18,6 +18,7 @@ $routes = [
         '#^/todos$#' => 'handleGetTodos',  // Match only `/todos` with no query params or other path
         '#^/health$#' => 'handleHealthCheck',
         '#^/todos/(\d+)$#' => 'handleGetTodoById',
+        '#^/todos/cause-error$#' => 'handleCauseError',
     ],
     'POST' => [
         '#^/todos$#' => 'handleCreateTodo',
@@ -226,5 +227,22 @@ function handleUpdateTodo(PDO $pdo): void
 
     // 更新後のTodoを返す簡易版
     echo json_encode(['status' => 'ok', 'data' => ['id' => $id]]);
+    exit;
+}
+
+/**
+ * `/todos/cause-error` エンドポイントを処理します。
+ * 意図的に500エラーを発生させます。
+ *
+ * @param PDO $pdo データベース接続のためのPDOインスタンス
+ * @return void
+ */
+function handleCauseError(PDO $pdo): void
+{
+    http_response_code(500);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Intentional server error for testing purposes'
+    ]);
     exit;
 }
